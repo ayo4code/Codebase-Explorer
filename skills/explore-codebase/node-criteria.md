@@ -1,6 +1,6 @@
 # Node Quality Criteria
 
-Before adding a node to a flow, evaluate it against these criteria. A node deserves inclusion if it meets at least one "Include" criterion AND doesn't clearly violate an "Omit" criterion. When in doubt, favor inclusion during first pass, then prune in the quality review phase.
+Before adding a node to a flow, evaluate it against these criteria. A node deserves inclusion if it meets at least one "Include" criterion AND doesn't clearly violate an "Omit" criterion. When in doubt, omit. A focused diagram with 5 precise nodes beats a comprehensive diagram with 10 approximate ones.
 
 ---
 
@@ -472,7 +472,7 @@ Before finalizing each flow's nodes, run this checklist:
 - [ ] Non-trivial transformations explain what data shape enables downstream code
 - [ ] Git insights surface the "why" behind complex or frequently-changed code
 - [ ] No two adjacent nodes can be merged without loss of meaning
-- [ ] Total node count is 4-10 per flow (red flag if >12 or <2)
+- [ ] Total node count is within tier range per flow: quick-scan 4-6, deep-dive 5-8, full-report 7-10 (flag as concern if >12)
 
 ---
 

@@ -43,7 +43,7 @@
    - Extract: tech stack (frameworks, databases, queues, LLM libraries)
 
 3. **Top-level directory structure** (2 levels deep)
-   - Command: `find . -maxdepth 2 -type d | grep -v '\.' | head -20`
+   - List the project structure 2 levels deep, identifying: source directories, config files, test directories, and entry point files. Skip dependency directories (node_modules, .venv, vendor).
    - Identify: source code layout (src/, app/, lib/, etc.), configuration (config/), tests (test/, tests/), docs
 
 4. **Entry point files**
@@ -215,7 +215,7 @@ Flow 1 (primary):
 - Title: User Question to SQL Execution
 - Entry: POST /api/query
 - Seams: LLM (intent), PostgreSQL (query), Redis (cache)
-- Expected nodes: 6-8
+- Expected nodes: 5-8
 
 Flow 2 (error case, deep-dive only):
 - ID: timeout-error-recovery
@@ -254,6 +254,8 @@ A candidate node is any function, seam, or logical step in the path.
 - "Would I be surprised by this code if I read it for the first time?"
 - "What's the one thing someone MUST understand to avoid mistakes here?"
 - "Is the interesting part the code, or the WHY (from git history)?"
+
+If `tech_seams` from intake is non-empty, nodes that cross those seam types warrant expanded descriptions and should prioritize including `code_snippet` and `git_insight`.
 
 ### C. Write each node
 
@@ -386,6 +388,8 @@ Record the full hash for `meta.git_commit`.
 
 Create `.codebase-explorer/report.json` with structure:
 
+Set nullable fields to null (not omit them) when not applicable.
+
 ```json
 {
   "meta": {
@@ -431,12 +435,9 @@ Create `.codebase-explorer/report.json` with structure:
           "label": "Node Label",
           "description": "2-4 sentence description",
           "tech": ["<tech>", "<tech>"],
-          "code_snippet": "3-8 lines of code or null",
-          "source_location": {
-            "file": "src/path/to/file.py",
-            "line": 42
-          } | null,
-          "git_insight": "Commit hash: insight" | null,
+          "code_snippet": null,
+          "source_location": null,
+          "git_insight": null,
           "annotations": {}
         },
         ...
@@ -500,7 +501,7 @@ Before finishing, manually verify:
 
 5. **Too much?**
    - Can any two adjacent nodes be merged without losing meaning?
-   - Is the node count in the 4-12 range per flow? (Red flag if <2 or >12)
+   - Is the node count within tier range? quick-scan: 4-6, deep-dive: 5-8, full-report: 7-10. (Flag as concern if >12)
 
 **Fix issues found, then finalize.**
 

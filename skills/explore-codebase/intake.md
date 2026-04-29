@@ -67,14 +67,14 @@ This is the **first step** the skill runs before analyzing any code. Follow this
 
 - **Deep Dive** (~3 minutes)
   - 1-2 flows with medium detail
-  - 6-10 nodes per flow
+  - 5-8 nodes per flow
   - Focus: surprising implementations, edge cases, one technology seam in detail
   - Include git insights for complex/changed code
   - Best for: "I need to understand this enough to work on it safely"
 
 - **Full Report** (~5-10 minutes)
   - 2-3 flows, comprehensive
-  - 8-12 nodes per flow
+  - 7-10 nodes per flow
   - Focus: complete architecture + multiple flows + tech seams + git history
   - All major modules represented
   - Best for: "I want to be a mini-expert on this codebase"
