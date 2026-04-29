@@ -1,14 +1,59 @@
 import React, { useEffect, useState } from 'react';
-import { codeToHtml } from 'shiki';
+import { codeToHtml } from 'shiki/bundle/web';
 import { FlowNode } from '../types/report';
 import { AskClaude } from './AskClaude';
 import { MarkdownRenderer } from './MarkdownRenderer';
-import { SourceCard } from './SourceCard';
 import { useExplorerStore } from '../store/explorerStore';
 
 interface Props {
   node: FlowNode;
   vscode: { postMessage: (msg: unknown) => void };
+}
+
+function resolveShikiLang(filePath?: string): string {
+  const extension = filePath?.split('.').pop()?.toLowerCase();
+  if (!extension) return 'text';
+
+  const langMap: Record<string, string> = {
+    ts: 'ts',
+    tsx: 'tsx',
+    js: 'js',
+    jsx: 'jsx',
+    py: 'python',
+    json: 'json',
+    md: 'markdown',
+    yml: 'yaml',
+    yaml: 'yaml',
+    sh: 'bash',
+    bash: 'bash',
+    zsh: 'bash',
+    sql: 'sql',
+    go: 'go',
+    java: 'java',
+    rs: 'rust',
+    c: 'c',
+    h: 'c',
+    cpp: 'cpp',
+    cc: 'cpp',
+    cxx: 'cpp',
+    cs: 'csharp',
+    php: 'php',
+    rb: 'ruby',
+    swift: 'swift',
+    kt: 'kotlin',
+    kts: 'kotlin',
+    html: 'html',
+    css: 'css',
+    scss: 'scss',
+    xml: 'xml',
+    toml: 'toml',
+    ini: 'ini',
+    vue: 'vue',
+    svelte: 'svelte',
+    dockerfile: 'docker',
+  };
+
+  return langMap[extension] ?? 'text';
 }
 
 function techTagStyle(tech: string): { background: string; border: string; color: string } {
@@ -48,6 +93,16 @@ function techTagStyle(tech: string): { background: string; border: string; color
 export function NodeDetail({ node, vscode }: Props) {
   const selectNode = useExplorerStore((state) => state.selectNode);
   const [highlightedCode, setHighlightedCode] = useState<string | null>(null);
+  const sourceFile = node.source_location?.file ?? '';
+  const sourceFilename = sourceFile ? sourceFile.split('/').pop() ?? sourceFile : 'Snippet';
+  const codeLineCount = node.code_snippet?.split('\n').length ?? 0;
+  const startLine = node.source_location?.line;
+  const endLine = startLine && codeLineCount > 0 ? startLine + codeLineCount - 1 : startLine;
+  const lineLabel = startLine
+    ? endLine && endLine !== startLine
+      ? `Lines ${startLine}-${endLine}`
+      : `Line ${startLine}`
+    : 'Code snippet';
 
   useEffect(() => {
     let cancelled = false;
@@ -63,18 +118,7 @@ export function NodeDetail({ node, vscode }: Props) {
         const theme = bodyClasses.contains('vscode-light') || bodyClasses.contains('vscode-high-contrast-light')
           ? 'github-light'
           : 'github-dark';
-        const extension = node.source_location?.file.split('.').pop()?.toLowerCase();
-        const lang = extension === 'py'
-          ? 'python'
-          : extension === 'ts'
-            ? 'ts'
-            : extension === 'tsx'
-              ? 'tsx'
-              : extension === 'js'
-                ? 'js'
-                : extension === 'jsx'
-                  ? 'jsx'
-                  : 'text';
+        const lang = resolveShikiLang(node.source_location?.file);
 
         const html = await codeToHtml(node.code_snippet, {
           lang,
@@ -84,7 +128,8 @@ export function NodeDetail({ node, vscode }: Props) {
         if (!cancelled) {
           setHighlightedCode(html);
         }
-      } catch {
+      } catch (error) {
+        console.warn('Failed to highlight node snippet', error);
         if (!cancelled) {
           setHighlightedCode(null);
         }
@@ -108,7 +153,7 @@ export function NodeDetail({ node, vscode }: Props) {
   };
 
   return (
-    <div className="flex flex-col gap-4 p-5 text-sm" style={{ color: 'var(--vscode-editor-foreground)' }}>
+    <div className="flex flex-col gap-3 p-4 text-sm" style={{ color: 'var(--vscode-editor-foreground)' }}>
       <div className="flex items-start justify-between">
         <div>
           <div className="text-xs uppercase tracking-[0.2em] opacity-45">Selected Step</div>
@@ -138,7 +183,7 @@ export function NodeDetail({ node, vscode }: Props) {
       )}
 
       <section
-        className="rounded-[28px] border p-5"
+        className="rounded-[24px] border p-4"
         style={{
           borderColor: 'var(--vscode-panel-border)',
           background: 'color-mix(in srgb, var(--vscode-editor-background) 90%, var(--vscode-sideBar-background) 10%)',
@@ -148,28 +193,49 @@ export function NodeDetail({ node, vscode }: Props) {
       </section>
 
       {node.code_snippet && (
-        <section
-          className="rounded-[28px] border p-4"
+        <button
+          type="button"
+          onClick={handleJumpToSource}
+          disabled={!node.source_location}
+          className="node-detail-code-card overflow-hidden rounded-[24px] border text-left transition"
           style={{
             borderColor: 'var(--vscode-panel-border)',
-            background: 'color-mix(in srgb, var(--vscode-sideBar-background) 82%, var(--vscode-editor-background) 18%)',
+            background: 'color-mix(in srgb, var(--vscode-sideBar-background) 92%, var(--vscode-editor-background) 8%)',
+            cursor: node.source_location ? 'pointer' : 'default',
+            opacity: node.source_location ? 1 : 0.96,
           }}
         >
-          <div className="mb-2 text-xs uppercase tracking-[0.2em] opacity-50">Code</div>
-          {highlightedCode ? (
-            <div
-              dangerouslySetInnerHTML={{ __html: highlightedCode }}
-            />
-          ) : (
-            <pre>
-              <code>{node.code_snippet}</code>
-            </pre>
-          )}
-        </section>
-      )}
+          <div
+            className="node-detail-code-header flex items-center gap-2 px-3 py-2"
+            style={{
+              borderBottom: '1px solid var(--vscode-panel-border)',
+              background: 'color-mix(in srgb, var(--vscode-editor-background) 18%, transparent)',
+            }}
+          >
+            <div className="node-detail-code-meta min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-2">
+                <div className="node-detail-code-pill max-w-full truncate rounded-md px-2 py-0.5 text-[11px] font-medium">
+                  {sourceFilename}
+                </div>
+                <div className="shrink-0 text-[11px] opacity-58">{lineLabel}</div>
+              </div>
+              <div className="mt-1 truncate text-[11px] opacity-50">{sourceFile || lineLabel}</div>
+            </div>
+          </div>
 
-      {node.source_location && (
-        <SourceCard location={node.source_location} onOpen={handleJumpToSource} />
+          <div className="node-detail-code-body px-3 py-2.5">
+            {highlightedCode ? (
+              <div
+                className="node-detail-code-block"
+                dangerouslySetInnerHTML={{ __html: highlightedCode }}
+              />
+            ) : (
+              <pre className="node-detail-code-block">
+                <code>{node.code_snippet}</code>
+              </pre>
+            )}
+          </div>
+        </button>
       )}
 
       <AskClaude node={node} vscode={vscode} />
