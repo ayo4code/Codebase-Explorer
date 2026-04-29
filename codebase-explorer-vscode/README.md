@@ -30,7 +30,7 @@ The best installation model is the same pattern used by other Codex skills: publ
 Example installation flow after the skill is published:
 
 ```bash
-python ~/.codex/skills/.system/skill-installer/scripts/install-skill-from-github.py --url https://github.com/<owner>/<repo>/tree/main/skills/explore-codebase
+python ~/.codex/skills/.system/skill-installer/scripts/install-skill-from-github.py --url https://github.com/ayo4code/Codebase-Explorer/tree/main/skills/explore-codebase
 ```
 
 Then restart Codex so the new skill is loaded.

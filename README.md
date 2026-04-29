@@ -1,6 +1,8 @@
-# Study Project
+# Codebase Explorer
 
-This repository currently hosts the work for a Markdown-first codebase onboarding workflow built around two pieces:
+![Core Flow](./codebase-explorer-vscode/media/flow.png)
+
+This repository currently hosts the work for a codebase onboarding workflow built around two pieces:
 
 - `codebase-explorer-vscode/`: a VS Code extension that renders onboarding reports inside an Explorer view and Webview panels
 - `skills/explore-codebase/`: a companion Codex skill that analyzes a repository and writes `.codebase-explorer/report.json`
@@ -12,17 +14,15 @@ Together they provide a guided path from repository analysis to an in-editor onb
 ```text
 .
 ├── codebase-explorer-vscode/   # VS Code extension
-├── docs/superpowers/           # specs and implementation plans
 ├── skills/explore-codebase/    # companion skill source
-└── .claude/                    # local workspace settings
 ```
 
 ## Current Focus
 
-- Markdown-first overview pages instead of card-heavy summaries
+- Overview pages instead of card-heavy summaries
 - Mermaid-backed architecture diagrams
 - Flow navigation with node details, code snippets, and source jumps
-- Terminal handoff for deeper follow-up investigation
+- codex handoff for deeper follow-up investigation
 
 ## Main Components
 
