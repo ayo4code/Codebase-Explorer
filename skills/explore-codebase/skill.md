@@ -32,7 +32,7 @@
 
 ## Step 2: Orient
 
-**Objective:** Understand the project structure, tech stack, and entry points. Produce a draft `summary`.
+**Objective:** Understand the project structure, tech stack, and entry points. Produce a draft onboarding `overview`.
 
 **Read in this order:**
 
@@ -56,15 +56,18 @@
    - If user mentioned a flow or tech seam, read the main file in that module
    - Example: if user asked about SQL generation, read `src/sql_generator.py`
 
-**Produce:** `summary` object with:
-- `description` (2-4 sentences): Insight-first overview of what this project does, tech stack, and any surprising architectural choices
-- `stack` (array): Major technologies in order of importance (e.g., `["Python", "FastAPI", "LangChain", "PostgreSQL", "Redis"]`)
+**Produce:** `overview` object with:
+- `summary_markdown`
+- `architecture_markdown`
+- `architecture_mermaid`
+- `modules`
 
-**Quality criteria for description:**
-- Specific to this codebase (not generic)
-- Highlight surprising details (e.g., "uses server-sent events for streaming results, not polling")
-- Connect to tech stack (why these choices?)
-- If you find a README, the description should improve on the README by adding architectural insight
+Do not collect git history for output.
+Do not emit `git_commit` or `git_insight`.
+Treat the report as an onboarding snapshot, not a freshness-tracked artifact.
+
+Focus on design intent visible in the code and structure itself.
+If a design rationale is not visible from code, omit it rather than inventing history.
 
 ---
 
@@ -154,23 +157,22 @@ Seams:
    - Trace seams: which modules hit external systems?
    - Draw arrows: "API Layer" → "Intent Recognition" → "SQL Generator" → "Database"
 
-**Produce:** `architecture` object with:
-- `nodes`: List of `ArchNode` (id, label, description, files)
-  - `id` (kebab-case): "api-layer", "intent-recognition", "sql-generator", "database"
-  - `label`: "API Layer", "Intent Recognition", "SQL Generator", "Database"
-  - `description` (1-2 sentences): What does it do? Any surprising implementation?
-  - `files`: List of source files implementing it
-  - `annotations`: Empty object `{}`
+**Produce:** `overview.modules` as a curated set of `OverviewModule` cards:
+- `id` (kebab-case): "api-layer", "intent-recognition", "sql-generator", "database"
+- `label`: "API Layer", "Intent Recognition", "SQL Generator", "Database"
+- `summary_markdown`: concise Markdown summary of what the module does and why it matters
+- `files`: List of source files implementing it
+- `annotations`: Empty object `{}`
 
-- `edges`: List of `Edge` (from, to, label)
-  - `from`/`to`: node IDs
-  - `label`: e.g., "routes question", "executes query", "fetches schema"
+Also produce:
+- `overview.architecture_markdown`: Markdown explanation of the repository shape and runtime boundaries
+- `overview.architecture_mermaid`: Mermaid diagram source showing the major modules and relationships
 
-**Quality bar for `architecture.nodes`:**
-- Each description tells me something I wouldn't know from the label alone
-- 4-8 nodes total (not 2, not 20)
-- Every entry point is covered by at least one node
-- Every seam is covered by at least one node
+**Quality bar for `overview.modules`:**
+- Each summary tells me something I wouldn't know from the label alone
+- 4-8 modules total (not 2, not 20)
+- Every entry point is covered by at least one module
+- Every seam is covered by at least one module
 
 ---
 
@@ -247,15 +249,15 @@ Flow 2 (error case, deep-dive only):
 A candidate node is any function, seam, or logical step in the path.
 
 **Check against `node-criteria.md`:**
-- Include if: surprising implementation, technology seam, non-trivial transformation, known risk, entry/exit point
+- Include if: surprising implementation, technology seam, non-trivial transformation, entry/exit point
 - Omit if: just paraphrases the function name, standard boilerplate, mergeable into adjacent node
 
 **Senior engineer mindset:**
 - "Would I be surprised by this code if I read it for the first time?"
 - "What's the one thing someone MUST understand to avoid mistakes here?"
-- "Is the interesting part the code, or the WHY (from git history)?"
+- "What design intent is visible from the code and structure itself?"
 
-If `tech_seams` from intake is non-empty, nodes that cross those seam types warrant expanded descriptions and should prioritize including `code_snippet` and `git_insight`.
+If `tech_seams` from intake is non-empty, nodes that cross those seam types warrant expanded descriptions and should prioritize including `code_snippet`.
 
 ### C. Write each node
 
@@ -269,7 +271,6 @@ For each included node, write a `FlowNode` with:
 | `tech` | Technologies used in this step: `["sentence-transformers", "Redis"]` for caching steps, `["PostgreSQL"]` for DB steps. **Only non-obvious tech.** Empty array for user input or external data. |
 | `code_snippet` | 3-8 lines of real code that reveals the "why", or `null` if no code. See guidance below. |
 | `source_location` | Object: `{"file": "src/intent/classifier.py", "line": 42}`, or `null` if no code. |
-| `git_insight` | Commit reference + insight (1 line), or `null`. See guidance below. |
 | `annotations` | Empty object: `{}` |
 
 ### D. Write descriptions (quality criteria)
@@ -321,38 +322,7 @@ intent = classify(embedding)
 
 ---
 
-### F. Capture git insights
-
-**When to include:**
-- Performance improvements: "Commit 7c3a2f: Reduced embedding computation cost by 60% with semantic cache"
-- Bug fixes that shaped design: "Commit 5a8e1b: Added structured output mode, reduced invalid SQL rate from 8% to 1.2%"
-- Critical architectural decisions: "Commit 9d4c2e: Implemented query timeout to prevent runaway operations"
-
-**When to use null:**
-- Initial implementation or straightforward logic
-- No meaningful git history
-- External dependencies (user input, webhooks)
-
-**How to extract:**
-1. For key files in this node, run: `git log --oneline --follow src/path/to/file.py | head -10`
-2. Look for commits with `fix:`, `feat:`, `perf:`, or meaningful messages
-3. Read the commit: `git show <hash>`
-4. Ask: "Does this commit explain why the code is written this way?"
-5. Summarize (1 line): "Commit abc123: [what changed] — [why it mattered]"
-
-**Format options:**
-- `"Commit abc123def: Description"`
-- `"Commit (2026-01-15): Description (when hash unavailable)"`
-- `"2024-03-15: Description (when date is clearer)"`
-
-**Example:**
-- ✅ `"Commit 7c3a2f: Reduced embedding computation cost by 60% with semantic cache"`
-- ✅ `"Commit 5a8e1b: Added structured output mode, reduced invalid SQL rate from 8% to 1.2%"`
-- ✅ `"2024-05-02: Implemented query timeout to prevent runaway operations"`
-
----
-
-### G. Build flow edges
+### F. Build flow edges
 
 For each transition between nodes, create an `Edge`:
 - `from`: source node ID
@@ -376,14 +346,6 @@ For each transition between nodes, create an `Edge`:
 mkdir -p .codebase-explorer
 ```
 
-### B. Get git commit
-
-```bash
-git rev-parse HEAD
-```
-
-Record the full hash for `meta.git_commit`.
-
 ### C. Write report.json
 
 Create `.codebase-explorer/report.json` with structure:
@@ -396,30 +358,20 @@ Set nullable fields to null (not omit them) when not applicable.
     "project": "<project name>",
     "generated_at": "<ISO 8601 timestamp>",
     "version": "1.0",
-    "git_commit": "<commit hash from git rev-parse>",
     "tier": "<quick-scan|deep-dive|full-report>",
     "user_intent": "<user's stated purpose>"
   },
-  "summary": {
-    "description": "<2-4 sentences>",
-    "stack": ["<tech>", "<tech>", ...]
-  },
-  "architecture": {
-    "nodes": [
+  "overview": {
+    "summary_markdown": "<high-level onboarding summary in Markdown>",
+    "architecture_markdown": "<architecture explanation in Markdown>",
+    "architecture_mermaid": "<Mermaid diagram source>",
+    "modules": [
       {
-        "id": "node-id",
-        "label": "Node Label",
-        "description": "1-2 sentence description",
+        "id": "module-id",
+        "label": "Module Label",
+        "summary_markdown": "<concise Markdown summary>",
         "files": ["src/path/to/file.py", ...],
         "annotations": {}
-      },
-      ...
-    ],
-    "edges": [
-      {
-        "from": "node-id",
-        "to": "node-id",
-        "label": "relationship"
       },
       ...
     ]
@@ -437,7 +389,6 @@ Set nullable fields to null (not omit them) when not applicable.
           "tech": ["<tech>", "<tech>"],
           "code_snippet": null,
           "source_location": null,
-          "git_insight": null,
           "annotations": {}
         },
         ...
@@ -469,13 +420,12 @@ If invalid, fix and re-validate.
 ### E. Spot-check report
 
 Before finishing, manually verify:
-- [ ] All node IDs are unique within their scope (flow or architecture)
+- [ ] All node and module IDs are unique within their scope
 - [ ] All edge `from`/`to` reference existing node IDs
 - [ ] No node description just paraphrases the label
 - [ ] At least one surprising implementation or seam per flow
-- [ ] git_insights only on complex/changed code (not straightforward logic)
 - [ ] code_snippets reveal "why", not "what"
-- [ ] Stack is 5-10 technologies, ordered by importance
+- [ ] Overview Markdown is readable as an onboarding snapshot
 - [ ] Timestamp is valid ISO 8601
 
 ---

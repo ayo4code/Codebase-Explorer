@@ -54,23 +54,7 @@ Bad example: "validate_email — ensures email is valid" (trivial, just true/fal
 
 Good example: "parse_intent — converts raw user question to structured Intent with extracted entities, type hints, and confidence scores" (non-trivial because downstream SQL generation depends on specific Intent fields)
 
-### 4. Known Risk or Complexity
-
-Git history shows this code has been changed frequently, had bugs, or contains comments explaining non-obvious constraints.
-
-**Examples of what to look for in git history:**
-- Commits with words like "fix" in context of this function appear more than once
-- Multiple refactors or performance optimizations
-- Comments in the code starting with "WARNING:", "CAUTION:", or "NOTE:"
-- Complex conditional logic with branches for "edge cases"
-- Hardcoded values that appear to be workarounds (e.g., `timeout = 30` with a comment explaining it was tuned for production)
-
-**How to identify:**
-Run: `git log --oneline --follow src/path/to/file.py | head -20`
-
-If you see >3 commits touching this function in the last 6 months, or a commit message containing "fix", "bug", "crash", or "timeout", it's worth flagging.
-
-### 5. Entry/Exit Point
+### 4. Entry/Exit Point
 
 The start and end of a flow are **always** included, regardless of complexity.
 
@@ -221,74 +205,6 @@ Set `code_snippet` to null in these cases:
 
 ---
 
-## git_insight Selection Criteria
-
-For each node, decide whether to include a git insight.
-
-### When to Include
-
-Include a git_insight if it explains **why** the current implementation exists or clarifies a constraint:
-
-**1. Performance improvements:**
-```
-"Commit 7c3a2f (2024-03-15): Switched from full schema introspection to lazy loading, cutting schema fetch time by 80% for large databases"
-```
-
-**2. Bug fixes that shaped design:**
-```
-"Commit 5a8e1b (2024-02-20): Added structured output mode (Pydantic), reduced invalid SQL generation from 8% to 1.2% in production"
-```
-
-**3. Critical architectural decisions:**
-```
-"Commit 9d4c2e (2024-05-02): Implemented query timeout to prevent runaway operations; prior to this, some queries would hang indefinitely"
-```
-
-**4. Fallback or defensive logic:**
-```
-"Commit 3f6a1c (2024-01-10): Added fallback chain when LLM generation fails, improved overall success rate to 99.2%"
-```
-
-### When to Omit (null)
-
-- **Initial implementation** — the code has no interesting history, just straightforward logic
-- **Recent commits with no context** — "fix typo", "refactor variable name" (not insightful)
-- **No git history available** — new files or commits not yet in the repo
-- **External dependencies** — user input, webhook payloads, third-party API responses
-
-### How to Extract
-
-1. **Identify the key files** for this node (usually 1-3 source files)
-2. **Run git log:**
-   ```bash
-   git log --oneline --follow src/services/intent.py | head -15
-   ```
-3. **Look for meaningful commits:** commits with specific keywords
-   - `fix:`, `feat:`, `perf:`, `refactor:` (if followed by insight)
-   - Commits that changed the function signature or core logic
-4. **Read the commit details:**
-   ```bash
-   git show abc123  # read the full diff
-   ```
-5. **Ask:** "Does this commit explain why the code is written this way, or reveal a constraint I should know about?"
-6. **Summarize in 1 line:** "Commit abc123: [what changed] — [why it mattered]"
-
-### Format
-
-Choose the format that's most natural:
-- `"Commit abc123def: Description of what changed and why"`
-- `"Commit (2026-01-15): Description when commit hash is unavailable"`
-- `"2024-03-15: Description when date is clearer than hash"`
-
-Examples:
-- ✅ `"Commit 7c3a2f: Reduced embedding computation cost by 60% with semantic cache"`
-- ✅ `"Commit 5a8e1b: Added structured output mode, reduced invalid SQL rate from 8% to 1.2%"`
-- ✅ `"2024-05-02: Implemented query timeout to prevent runaway operations"`
-- ❌ `"Fixed a bug"` (no insight)
-- ❌ `"Updated dependencies"` (not relevant to this node's design)
-
----
-
 ## Examples: Node Description Quality
 
 ### Bad Node Descriptions
@@ -330,7 +246,6 @@ code_snippet: |
 source_location:
   file: src/services/intent.py
   line: 42
-git_insight: "Structured output (Pydantic) introduced 2024-03-15 after free-form JSON parsing caused 15% error rate in prod"
 ```
 Good because: Explains the "what" (GPT-4 call), the "why" (avoids errors), and the "alternative we rejected" (free-form JSON).
 
@@ -347,7 +262,6 @@ code_snippet: |
 source_location:
   file: src/db/executor.py
   line: 31
-git_insight: "SSE streaming added 2024-05-02 to fix timeout on large result sets"
 ```
 Good because: Explains the design choice (SSE streaming) and its motivation (timeout on large sets), which affects how the whole system behaves.
 
@@ -363,27 +277,8 @@ code_snippet: |
 source_location:
   file: src/db/schema_fetcher.py
   line: 18
-git_insight: null
 ```
 Good because: Explains what data is fetched, but more importantly, *why we filter* (context limits, cost), which shapes the entire downstream SQL generation step.
-
-**Good 4: Known Risk**
-```
-id: retry_chain
-label: Query Retry Chain
-description: "If SQL generation fails, retries up to 3 times with exponential backoff (1s → 2s → 4s). Each retry samples a different set of few-shot examples, increasing diversity of generation attempts. Without this, production error rates spike to 8% on novel query patterns."
-code_snippet: |
-  for attempt in range(3):
-    try:
-      return generate_with_examples(intent, examples[attempt])
-    except LLMError:
-      wait(2 ** attempt)
-source_location:
-  file: src/services/sql_generator.py
-  line: 108
-git_insight: "Added retry chain 2024-02-20 after customer reports of query generation failures on novel intents; improved success rate to 99.2%"
-```
-Good because: Explains the retry logic, *why* it exists (novel patterns fail), and what changed because of it (99.2% success vs. 8% error before).
 
 ---
 
@@ -416,10 +311,6 @@ Does data change shape in a way downstream depends on?
 ├─ YES → INCLUDE (non-trivial transformation)
 └─ NO → Continue
 
-Does git history show frequent changes, bugs, or constraints?
-├─ YES → INCLUDE (known risk/complexity)
-└─ NO → Continue
-
 Could this node be merged into an adjacent node without losing meaning?
 ├─ YES → MERGE (combine with neighbor)
 └─ NO → INCLUDE (standalone decision point)
@@ -447,13 +338,7 @@ Could this node be merged into an adjacent node without losing meaning?
 
 **Fix:** Ask "Does this code snippet show the design decision, or just the syntax?" If just syntax, use null instead.
 
-### Pitfall 4: Missing git insights when they're critical
-
-**Problem:** Skipping git history for nodes with complex logic, missing the chance to explain why complexity exists.
-
-**Fix:** For any node marked as "known risk", always run `git log`. Often the commit message explains the constraint better than code comments.
-
-### Pitfall 5: Conflating "important to understand" with "should be a node"
+### Pitfall 4: Conflating "important to understand" with "should be a node"
 
 **Problem:** Including a node because the step matters, even if the implementation is straightforward.
 
@@ -470,7 +355,6 @@ Before finalizing each flow's nodes, run this checklist:
 - [ ] Nodes at system boundaries (LLM, DB, HTTP, queue) are included
 - [ ] Surprising implementations are highlighted explicitly
 - [ ] Non-trivial transformations explain what data shape enables downstream code
-- [ ] Git insights surface the "why" behind complex or frequently-changed code
 - [ ] No two adjacent nodes can be merged without loss of meaning
 - [ ] Total node count is within tier range per flow: quick-scan 4-6, deep-dive 5-8, full-report 7-10 (flag as concern if >12)
 
@@ -488,7 +372,6 @@ As a reminder, each node must contain:
   tech: string[]                       // technologies (only non-obvious ones)
   code_snippet: string | null          // 3-8 lines revealing design intent, or null
   source_location: SourceLocation | null  // file + line number (required if code_snippet)
-  git_insight: string | null           // commit reference + insight, or null
   annotations: Record<string, string>  // reserved for future use, empty object for now
 }
 ```

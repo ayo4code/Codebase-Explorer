@@ -1,173 +1,58 @@
 {
   "meta": {
-    "project": "chatbi-service",
-    "generated_at": "2026-04-29T10:30:00Z",
+    "project": "study-project",
+    "generated_at": "2026-04-29T12:15:03Z",
     "version": "1.0",
-    "git_commit": "abc123def456",
-    "tier": "deep-dive",
-    "user_intent": "understand the SQL generation pipeline"
+    "tier": "full-report",
+    "user_intent": "all"
   },
-  "summary": {
-    "description": "ChatBI Service is an LLM-powered Business Intelligence Q&A system that converts natural language questions into optimized SQL queries. The system employs a multi-stage pipeline: user intent recognition using semantic embeddings, dynamic schema fetching to handle large databases, and LangChain-orchestrated SQL generation with fallback strategies. This architecture enables users to ask complex BI questions without SQL knowledge while maintaining performance across million-row datasets.",
-    "stack": ["Python", "FastAPI", "LangChain", "PostgreSQL"]
-  },
-  "architecture": {
-    "nodes": [
+  "overview": {
+    "summary_markdown": "## What this is\n\nCodebase Explorer is a two-part system...",
+    "architecture_markdown": "## Architecture\n\nThe repository has two major runtimes...",
+    "architecture_mermaid": "flowchart TD\n  skill[Explore Skill] --> report[report.json]\n  report --> ext[VS Code Extension]\n  ext --> ui[Webview UI]",
+    "modules": [
       {
-        "id": "api",
-        "label": "API Layer",
-        "description": "FastAPI REST endpoints handling user requests and response formatting",
+        "id": "explore-skill",
+        "label": "Explore-Codebase Skill",
+        "summary_markdown": "Produces the report contract and curates onboarding flows.",
         "files": [
-          "src/api/routes.py",
-          "src/api/models.py"
+          "skills/explore-codebase/skill.md"
         ],
         "annotations": {}
       },
       {
-        "id": "intent",
-        "label": "Intent Recognition",
-        "description": "Semantic embedding and intent classification for user questions",
+        "id": "extension-host",
+        "label": "Extension Host Runtime",
+        "summary_markdown": "Watches the report file and opens overview or flow panels.",
         "files": [
-          "src/intent/classifier.py",
-          "src/intent/embeddings.py"
+          "codebase-explorer-vscode/src/extension.ts"
         ],
         "annotations": {}
-      },
-      {
-        "id": "sql_gen",
-        "label": "SQL Generation",
-        "description": "LangChain-based SQL generation with schema awareness and fallback strategies",
-        "files": [
-          "src/sql_gen/generator.py",
-          "src/sql_gen/templates.py"
-        ],
-        "annotations": {}
-      },
-      {
-        "id": "db",
-        "label": "Database",
-        "description": "PostgreSQL instance with caching layer for schema introspection",
-        "files": [
-          "src/db/connection.py",
-          "src/db/schema_cache.py"
-        ],
-        "annotations": {}
-      }
-    ],
-    "edges": [
-      {
-        "from": "api",
-        "to": "intent",
-        "label": "routes question"
-      },
-      {
-        "from": "intent",
-        "to": "sql_gen",
-        "label": "passes intent"
-      },
-      {
-        "from": "sql_gen",
-        "to": "db",
-        "label": "executes query"
-      },
-      {
-        "from": "db",
-        "to": "api",
-        "label": "returns results"
       }
     ]
   },
   "flows": [
     {
-      "id": "chat-to-sql",
-      "title": "Natural Language to SQL Execution",
-      "description": "Complete flow from user question to result set",
+      "id": "sidebar-click-to-detail",
+      "title": "Sidebar Click to Node Detail",
+      "description": "## Flow\n\nOpen a flow from the sidebar, render the graph, and inspect a node.",
       "nodes": [
         {
-          "id": "user-input",
-          "label": "User Question",
-          "description": "User enters a natural language question via the chat interface. The system accepts free-form text without requiring schema knowledge or SQL syntax familiarity.",
-          "tech": [],
-          "code_snippet": null,
-          "source_location": null,
-          "git_insight": null,
-          "annotations": {}
-        },
-        {
-          "id": "intent-recognition",
-          "label": "Intent Recognition",
-          "description": "The question is converted to a dense vector embedding using a pre-trained sentence transformer, then classified into intent categories (aggregation, filtering, joining, time-series). This embedding is cached per unique question to avoid redundant computation. A surprising implementation detail: the system uses cosine similarity thresholding (0.85) rather than a classification head, allowing graceful handling of novel intents.",
-          "tech": ["sentence-transformers", "sklearn", "Redis"],
-          "code_snippet": "embedding = model.encode(question)\nmatches = cache.similar_vectors(embedding, threshold=0.85)\nif not matches:\n    intent = classifier.predict(embedding)\n    cache.store(question, embedding, intent)",
+          "id": "open-flow-command",
+          "label": "Open Flow Command",
+          "description": "The sidebar binds each flow item to `codebaseExplorer.openFlow`.",
+          "tech": [
+            "VS Code Extension API"
+          ],
+          "code_snippet": "this.command = {\n  command: 'codebaseExplorer.openFlow',\n  title: 'Open Flow',\n  arguments: [flowId],\n};",
           "source_location": {
-            "file": "src/intent/classifier.py",
-            "line": 42
+            "file": "codebase-explorer-vscode/src/sidebar/ExplorerItem.ts",
+            "line": 15
           },
-          "git_insight": "Commit 7c3a2f: Reduced embedding computation cost by 60% with semantic cache",
-          "annotations": {}
-        },
-        {
-          "id": "schema-fetch",
-          "label": "Dynamic Schema Fetching",
-          "description": "Rather than loading the entire schema upfront, the system introspects only relevant tables based on the detected intent. For tables with >100 columns, it fetches a curated subset of business-critical columns from a metadata registry. This reduces token usage in the LLM prompt by 40-60% while maintaining query correctness.",
-          "tech": ["PostgreSQL", "psycopg2"],
-          "code_snippet": "tables = schema_picker.select_tables(intent)\nfor table in tables:\n    if column_count > 100:\n        cols = metadata.get_critical_columns(table)\n    else:\n        cols = introspect_all_columns(table)",
-          "source_location": {
-            "file": "src/sql_gen/schema_handler.py",
-            "line": 68
-          },
-          "git_insight": null,
-          "annotations": {}
-        },
-        {
-          "id": "sql-generation",
-          "label": "SQL Generation",
-          "description": "LangChain chains orchestrate a multi-shot prompt that includes schema examples and prior successful queries for similar intents. The generator uses function_calling mode to enforce syntactically valid SQL via structured outputs. A critical design detail: failed generation attempts trigger a fallback that rewrites the question in simpler terms rather than failing outright.",
-          "tech": ["LangChain", "Claude API", "pydantic"],
-          "code_snippet": "chain = (\n    schema_context\n    | similar_examples_loader\n    | llm.with_structured_output(SQLQuery)\n)\nresult = chain.invoke({\"question\": q})\nif result.is_valid():\n    return result.sql",
-          "source_location": {
-            "file": "src/sql_gen/generator.py",
-            "line": 95
-          },
-          "git_insight": "Commit 5a8e1b: Added structured output mode, reduced invalid SQL rate from 8% to 1.2%",
-          "annotations": {}
-        },
-        {
-          "id": "sql-execution",
-          "label": "SQL Execution",
-          "description": "The generated SQL is validated against a whitelist of allowed patterns (no DELETE/UPDATE/DROP), then executed with a 30-second timeout and row limit of 10,000. Results are streamed back to the API layer. Row limit violations trigger automatic aggregation suggestions.",
-          "tech": ["psycopg2", "asyncio"],
-          "code_snippet": "if not validator.is_safe(sql):\n    raise SecurityError(sql)\nwith timeout(30):\n    results = conn.execute(sql, row_limit=10000)\n    if len(results) == 10000:\n        suggest_aggregation(sql)",
-          "source_location": {
-            "file": "src/db/executor.py",
-            "line": 124
-          },
-          "git_insight": "Commit 9d4c2e: Implemented query timeout to prevent runaway operations in production",
           "annotations": {}
         }
       ],
-      "edges": [
-        {
-          "from": "user-input",
-          "to": "intent-recognition",
-          "label": "sends question"
-        },
-        {
-          "from": "intent-recognition",
-          "to": "schema-fetch",
-          "label": "informs schema selection"
-        },
-        {
-          "from": "schema-fetch",
-          "to": "sql-generation",
-          "label": "provides context"
-        },
-        {
-          "from": "sql-generation",
-          "to": "sql-execution",
-          "label": "executes SQL"
-        }
-      ]
+      "edges": []
     }
   ]
 }

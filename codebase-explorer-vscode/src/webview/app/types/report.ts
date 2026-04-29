@@ -2,14 +2,8 @@ export interface ReportMeta {
   project: string;
   generated_at: string;
   version: string;
-  git_commit: string;
   tier: 'quick-scan' | 'deep-dive' | 'full-report';
   user_intent: string;
-}
-
-export interface StackSummary {
-  description: string;
-  stack: string[];
 }
 
 export interface SourceLocation {
@@ -17,23 +11,19 @@ export interface SourceLocation {
   line: number;
 }
 
-export interface ArchNode {
+export interface OverviewModule {
   id: string;
   label: string;
-  description: string;
+  summary_markdown: string;
   files: string[];
   annotations: Record<string, string>;
 }
 
-export interface Edge {
-  from: string;
-  to: string;
-  label?: string;
-}
-
-export interface Architecture {
-  nodes: ArchNode[];
-  edges: Edge[];
+export interface OverviewSection {
+  summary_markdown: string;
+  architecture_markdown: string;
+  architecture_mermaid: string;
+  modules: OverviewModule[];
 }
 
 export interface FlowNode {
@@ -43,8 +33,13 @@ export interface FlowNode {
   tech: string[];
   code_snippet: string | null;
   source_location: SourceLocation | null;
-  git_insight: string | null;
   annotations: Record<string, string>;
+}
+
+export interface Edge {
+  from: string;
+  to: string;
+  label?: string;
 }
 
 export interface Flow {
@@ -57,7 +52,6 @@ export interface Flow {
 
 export interface ExplorerReport {
   meta: ReportMeta;
-  summary: StackSummary;
-  architecture: Architecture;
+  overview: OverviewSection;
   flows: Flow[];
 }
