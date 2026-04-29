@@ -23,33 +23,39 @@ export function AskClaude({ node, vscode }: Props) {
   };
 
   return (
-    <div className="mt-4 pt-4" style={{ borderTop: '1px solid var(--vscode-panel-border)' }}>
-      <p className="text-xs uppercase tracking-wide mb-2" style={{ opacity: 0.5, color: 'var(--vscode-editor-foreground)' }}>
-        Ask Claude
-      </p>
+    <section
+      className="rounded-[28px] border p-4"
+      style={{
+        borderColor: 'var(--vscode-panel-border)',
+        background: 'color-mix(in srgb, var(--vscode-sideBar-background) 84%, var(--vscode-editor-background) 16%)',
+      }}
+    >
+      <div className="mb-2 text-xs uppercase tracking-[0.2em] opacity-50">Ask Claude</div>
       <textarea
         value={question}
-        onChange={e => setQuestion(e.target.value)}
-        onKeyDown={e => { if (e.key === 'Enter' && e.metaKey) handleAsk(); }}
-        placeholder="Ask a follow-up question about this node..."
-        rows={3}
-        className="w-full text-sm rounded p-2 resize-none focus:outline-none"
+        onChange={(e) => setQuestion(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && e.metaKey) handleAsk();
+        }}
+        placeholder="Ask a follow-up question about this step..."
+        rows={4}
+        className="w-full resize-none rounded-2xl border p-3 text-sm focus:outline-none"
         style={{
-          border: '1px solid var(--vscode-panel-border)',
+          borderColor: 'var(--vscode-panel-border)',
           background: 'var(--vscode-sideBar-background)',
           color: 'var(--vscode-editor-foreground)',
         }}
       />
       <button
         onClick={handleAsk}
-        className="mt-2 text-sm px-3 py-1 rounded"
+        className="mt-3 rounded-full border px-4 py-2 text-sm"
         style={{
-          border: '1px solid var(--vscode-focusBorder)',
+          borderColor: 'var(--vscode-focusBorder)',
           color: 'var(--vscode-focusBorder)',
         }}
       >
         Ask in terminal (⌘↵)
       </button>
-    </div>
+    </section>
   );
 }

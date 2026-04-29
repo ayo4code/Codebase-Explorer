@@ -356,7 +356,7 @@ Before finalizing each flow's nodes, run this checklist:
 - [ ] Surprising implementations are highlighted explicitly
 - [ ] Non-trivial transformations explain what data shape enables downstream code
 - [ ] No two adjacent nodes can be merged without loss of meaning
-- [ ] Total node count is within tier range per flow: quick-scan 4-6, deep-dive 5-8, full-report 7-10 (flag as concern if >12)
+- [ ] Total node count is within the inferred tier range per flow: quick-scan 4-6, deep-dive 5-8, full-report 7-10 (flag as concern if >12)
 
 ---
 

@@ -7,11 +7,9 @@ export class ExplorerProvider implements vscode.TreeDataProvider<ExplorerItem> {
   readonly onDidChangeTreeData = this._onDidChangeTreeData.event;
 
   private report: ExplorerReport | null = null;
-  private isStale = false;
 
-  setReport(report: ExplorerReport, isStale: boolean): void {
+  setReport(report: ExplorerReport): void {
     this.report = report;
-    this.isStale = isStale;
     this._onDidChangeTreeData.fire(undefined);
   }
 
@@ -23,22 +21,32 @@ export class ExplorerProvider implements vscode.TreeDataProvider<ExplorerItem> {
     if (!this.report) return [];
 
     if (!element) {
+      const flowSection = new ExplorerItem(
+        'Core Flows',
+        'section',
+        undefined,
+        vscode.TreeItemCollapsibleState.Expanded
+      );
+      flowSection.description = `${this.report.flows.length} flows`;
+
       return [
-        new ExplorerItem('Summary', 'summary', undefined, vscode.TreeItemCollapsibleState.None),
-        new ExplorerItem('Architecture', 'architecture', undefined, vscode.TreeItemCollapsibleState.None),
-        new ExplorerItem(
-          this.isStale ? '⚠ Core Flows (may be outdated)' : 'Core Flows',
-          'section',
-          undefined,
-          vscode.TreeItemCollapsibleState.Expanded
-        ),
+        new ExplorerItem('Overview', 'overview', undefined, vscode.TreeItemCollapsibleState.None),
+        flowSection,
       ];
     }
 
     if (element.kind === 'section') {
-      return this.report.flows.map(
-        (flow) => new ExplorerItem(flow.title, 'flow', flow.id, vscode.TreeItemCollapsibleState.None)
-      );
+      return this.report.flows.map((flow) => {
+        const item = new ExplorerItem(
+          flow.title,
+          'flow',
+          flow.id,
+          vscode.TreeItemCollapsibleState.None
+        );
+        item.description = `${flow.nodes.length} steps`;
+        item.tooltip = `${flow.title}\n${flow.nodes.length} nodes in this flow.`;
+        return item;
+      });
     }
 
     return [];

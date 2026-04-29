@@ -1,10 +1,9 @@
 import React, { useEffect } from 'react';
 import { useExplorerStore } from './store/explorerStore';
 import { FlowDiagram } from './components/FlowDiagram';
-import { SummaryCard } from './components/SummaryCard';
-import { ArchDiagram } from './components/ArchDiagram';
 import { NodeDetail } from './components/NodeDetail';
 import { ExplorerReport } from './types/report';
+import { OverviewPage } from './components/OverviewPage';
 
 declare const acquireVsCodeApi: () => { postMessage: (msg: unknown) => void };
 const vscode = acquireVsCodeApi();
@@ -38,24 +37,16 @@ export function App() {
 
   return (
     <div className="flex h-screen overflow-hidden" style={{ background: 'var(--vscode-editor-background)' }}>
-      <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Tab bar */}
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <div className="flex border-b px-4 gap-2 pt-2" style={{ borderColor: 'var(--vscode-panel-border)' }}>
           <button
-            onClick={() => setActiveFlow('__summary')}
-            className={`px-3 py-1.5 text-sm rounded-t ${activeFlowId === '__summary' ? 'font-medium' : 'opacity-60 hover:opacity-100'}`}
-            style={activeFlowId === '__summary' ? { background: 'var(--vscode-sideBar-background)' } : {}}
+            onClick={() => setActiveFlow('__overview')}
+            className={`px-3 py-1.5 text-sm rounded-t ${activeFlowId === '__overview' ? 'font-medium' : 'opacity-60 hover:opacity-100'}`}
+            style={activeFlowId === '__overview' ? { background: 'var(--vscode-sideBar-background)' } : {}}
           >
-            Summary
+            Overview
           </button>
-          <button
-            onClick={() => setActiveFlow('__arch')}
-            className={`px-3 py-1.5 text-sm rounded-t ${activeFlowId === '__arch' ? 'font-medium' : 'opacity-60 hover:opacity-100'}`}
-            style={activeFlowId === '__arch' ? { background: 'var(--vscode-sideBar-background)' } : {}}
-          >
-            Architecture
-          </button>
-          {report.flows.map(flow => (
+          {report.flows.map((flow) => (
             <button
               key={flow.id}
               onClick={() => setActiveFlow(flow.id)}
@@ -67,17 +58,14 @@ export function App() {
           ))}
         </div>
 
-        {/* Content area */}
-        <div className="flex-1 overflow-hidden">
-          {activeFlowId === '__summary' && <SummaryCard summary={report.summary} />}
-          {activeFlowId === '__arch' && <ArchDiagram architecture={report.architecture} />}
+        <div className="min-h-0 flex-1 overflow-hidden">
+          {activeFlowId === '__overview' && <OverviewPage overview={report.overview} />}
           {activeFlow && <FlowDiagram flow={activeFlow} />}
         </div>
       </div>
 
-      {/* Node detail panel */}
       {selectedNode && (
-        <div className="w-96 border-l overflow-y-auto" style={{ borderColor: 'var(--vscode-panel-border)' }}>
+        <div className="w-[420px] border-l overflow-y-auto" style={{ borderColor: 'var(--vscode-panel-border)' }}>
           <NodeDetail node={selectedNode} vscode={vscode} />
         </div>
       )}

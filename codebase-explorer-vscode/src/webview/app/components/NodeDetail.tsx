@@ -1,8 +1,9 @@
-import React from 'react';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
+import React, { useEffect, useState } from 'react';
+import { codeToHtml } from 'shiki';
 import { FlowNode } from '../types/report';
 import { AskClaude } from './AskClaude';
+import { MarkdownRenderer } from './MarkdownRenderer';
+import { SourceCard } from './SourceCard';
 import { useExplorerStore } from '../store/explorerStore';
 
 interface Props {
@@ -10,8 +11,92 @@ interface Props {
   vscode: { postMessage: (msg: unknown) => void };
 }
 
+function techTagStyle(tech: string): { background: string; border: string; color: string } {
+  const label = tech.toLowerCase();
+
+  if (['langchain', 'gpt-4', 'openai', 'claude api', 'claude', 'llm', 'pydantic'].includes(label)) {
+    return {
+      background: 'rgba(124, 58, 237, 0.12)',
+      border: '1px solid rgba(124, 58, 237, 0.35)',
+      color: '#a78bfa',
+    };
+  }
+
+  if (['postgresql', 'mysql', 'mongodb', 'redis', 'psycopg2', 'sqlite'].includes(label)) {
+    return {
+      background: 'rgba(3, 105, 161, 0.12)',
+      border: '1px solid rgba(3, 105, 161, 0.35)',
+      color: '#7dd3fc',
+    };
+  }
+
+  if (['fastapi', 'express', 'http', 'sse', 'websocket', 'asyncio'].includes(label)) {
+    return {
+      background: 'rgba(6, 95, 70, 0.12)',
+      border: '1px solid rgba(6, 95, 70, 0.35)',
+      color: '#6ee7b7',
+    };
+  }
+
+  return {
+    background: 'var(--vscode-sideBar-background)',
+    border: '1px solid var(--vscode-panel-border)',
+    color: 'var(--vscode-editor-foreground)',
+  };
+}
+
 export function NodeDetail({ node, vscode }: Props) {
-  const selectNode = useExplorerStore(s => s.selectNode);
+  const selectNode = useExplorerStore((state) => state.selectNode);
+  const [highlightedCode, setHighlightedCode] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function highlightCode(): Promise<void> {
+      if (!node.code_snippet) {
+        setHighlightedCode(null);
+        return;
+      }
+
+      try {
+        const bodyClasses = document.body.classList;
+        const theme = bodyClasses.contains('vscode-light') || bodyClasses.contains('vscode-high-contrast-light')
+          ? 'github-light'
+          : 'github-dark';
+        const extension = node.source_location?.file.split('.').pop()?.toLowerCase();
+        const lang = extension === 'py'
+          ? 'python'
+          : extension === 'ts'
+            ? 'ts'
+            : extension === 'tsx'
+              ? 'tsx'
+              : extension === 'js'
+                ? 'js'
+                : extension === 'jsx'
+                  ? 'jsx'
+                  : 'text';
+
+        const html = await codeToHtml(node.code_snippet, {
+          lang,
+          theme,
+        });
+
+        if (!cancelled) {
+          setHighlightedCode(html);
+        }
+      } catch {
+        if (!cancelled) {
+          setHighlightedCode(null);
+        }
+      }
+    }
+
+    void highlightCode();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [node.code_snippet, node.source_location?.file]);
 
   const handleJumpToSource = () => {
     if (!node.source_location) return;
@@ -23,78 +108,68 @@ export function NodeDetail({ node, vscode }: Props) {
   };
 
   return (
-    <div className="p-4 text-sm" style={{ color: 'var(--vscode-editor-foreground)' }}>
-      <div className="flex items-start justify-between mb-3">
-        <h3 className="font-semibold text-base">{node.label}</h3>
+    <div className="flex flex-col gap-4 p-5 text-sm" style={{ color: 'var(--vscode-editor-foreground)' }}>
+      <div className="flex items-start justify-between">
+        <div>
+          <div className="text-xs uppercase tracking-[0.2em] opacity-45">Selected Step</div>
+          <h3 className="mt-1 text-lg font-semibold">{node.label}</h3>
+        </div>
         <button
           onClick={() => selectNode(null)}
-          className="text-lg leading-none"
-          style={{ opacity: 0.4 }}
-          onMouseEnter={e => (e.currentTarget.style.opacity = '1')}
-          onMouseLeave={e => (e.currentTarget.style.opacity = '0.4')}
+          className="rounded-full border px-3 py-1 text-xs"
+          style={{ borderColor: 'var(--vscode-panel-border)' }}
         >
-          ×
+          Close
         </button>
       </div>
 
       {node.tech.length > 0 && (
-        <div className="flex flex-wrap gap-1 mb-3">
-          {node.tech.map(t => (
+        <div className="flex flex-wrap gap-2">
+          {node.tech.map((tech) => (
             <span
-              key={t}
-              className="px-2 py-0.5 text-xs rounded-full"
-              style={{ border: '1px solid var(--vscode-panel-border)', opacity: 0.8 }}
+              key={tech}
+              className="rounded-full px-3 py-1 text-xs"
+              style={techTagStyle(tech)}
             >
-              {t}
+              {tech}
             </span>
           ))}
         </div>
       )}
 
-      <div className="prose prose-sm max-w-none" style={{ opacity: 0.9 }}>
-        <ReactMarkdown remarkPlugins={[remarkGfm]}>{node.description}</ReactMarkdown>
-      </div>
-
-      {node.git_insight && (
-        <div
-          className="mt-3 p-2 rounded text-xs italic"
-          style={{
-            borderLeft: '2px solid var(--vscode-focusBorder)',
-            background: 'var(--vscode-sideBar-background)',
-            opacity: 0.8,
-          }}
-        >
-          {node.git_insight}
-        </div>
-      )}
+      <section
+        className="rounded-[28px] border p-5"
+        style={{
+          borderColor: 'var(--vscode-panel-border)',
+          background: 'color-mix(in srgb, var(--vscode-editor-background) 90%, var(--vscode-sideBar-background) 10%)',
+        }}
+      >
+        <MarkdownRenderer markdown={node.description} className="markdown-body" />
+      </section>
 
       {node.code_snippet && (
-        <div className="mt-3">
-          <p className="text-xs uppercase tracking-wide mb-1" style={{ opacity: 0.5 }}>Core Code</p>
-          <pre
-            className="rounded p-3 overflow-x-auto text-xs"
-            style={{
-              background: 'var(--vscode-sideBar-background)',
-              border: '1px solid var(--vscode-panel-border)',
-            }}
-          >
-            <code>{node.code_snippet}</code>
-          </pre>
-        </div>
+        <section
+          className="rounded-[28px] border p-4"
+          style={{
+            borderColor: 'var(--vscode-panel-border)',
+            background: 'color-mix(in srgb, var(--vscode-sideBar-background) 82%, var(--vscode-editor-background) 18%)',
+          }}
+        >
+          <div className="mb-2 text-xs uppercase tracking-[0.2em] opacity-50">Code</div>
+          {highlightedCode ? (
+            <div
+              dangerouslySetInnerHTML={{ __html: highlightedCode }}
+            />
+          ) : (
+            <pre>
+              <code>{node.code_snippet}</code>
+            </pre>
+          )}
+        </section>
       )}
 
       {node.source_location && (
-        <div className="mt-3">
-          <button
-            onClick={handleJumpToSource}
-            className="text-xs underline"
-            style={{ opacity: 0.6, color: 'var(--vscode-textLink-foreground)' }}
-            onMouseEnter={e => (e.currentTarget.style.opacity = '1')}
-            onMouseLeave={e => (e.currentTarget.style.opacity = '0.6')}
-          >
-            📎 {node.source_location.file}:{node.source_location.line}
-          </button>
-        </div>
+        <SourceCard location={node.source_location} onOpen={handleJumpToSource} />
       )}
 
       <AskClaude node={node} vscode={vscode} />

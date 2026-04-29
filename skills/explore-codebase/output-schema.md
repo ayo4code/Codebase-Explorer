@@ -2,6 +2,8 @@
 
 This document defines the JSON schema that the `explore-codebase` skill writes to `.codebase-explorer/report.json`. The VS Code extension reads this JSON to render onboarding summaries and flow visualizations.
 
+The skill is not complete until this file has been written to disk in the target repository.
+
 ## Report Structure
 
 The root-level `ExplorerReport` object has three required fields:
@@ -23,8 +25,8 @@ The root-level `ExplorerReport` object has three required fields:
 | `project` | string | The project name (e.g., "study-project") |
 | `generated_at` | string | ISO 8601 timestamp of report generation |
 | `version` | string | Report format version (currently "1.0") |
-| `tier` | enum | Analysis depth: `"quick-scan"`, `"deep-dive"`, or `"full-report"` |
-| `user_intent` | string | The user's stated purpose for the analysis |
+| `tier` | enum | Inferred analysis depth: `"quick-scan"`, `"deep-dive"`, or `"full-report"` |
+| `user_intent` | string | Skill-inferred objective for the report, such as `"autonomous codebase onboarding"` or `"extension runtime and UI architecture"` |
 
 ## Overview
 
@@ -158,6 +160,7 @@ export interface ExplorerReport {
 - All edge `from` and `to` references must point to existing node ids in the same flow
 - Timestamps must be valid ISO 8601 format
 - `tier` must be one of the three allowed values
+- `user_intent` should be a short inferred summary of the repository reading objective, not a user-quoted sentence
 - `overview.modules` and `flows` must not be empty
 
 ## Examples

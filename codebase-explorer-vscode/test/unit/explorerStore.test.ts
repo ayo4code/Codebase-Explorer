@@ -6,12 +6,10 @@ const report = sampleReport as unknown as ExplorerReport;
 
 describe('explorerStore', () => {
   beforeEach(() => {
-    // Reset store to initial state before each test
     useExplorerStore.setState({
       report: null,
       activeFlowId: null,
       selectedNode: null,
-      isStale: false
     });
   });
 
@@ -21,27 +19,15 @@ describe('explorerStore', () => {
       expect(useExplorerStore.getState().report).toBe(report);
     });
 
-    it('sets activeFlowId to the first flow id', () => {
+    it('sets activeFlowId to __overview', () => {
       useExplorerStore.getState().setReport(report);
-      expect(useExplorerStore.getState().activeFlowId).toBe(report.flows[0].id);
+      expect(useExplorerStore.getState().activeFlowId).toBe('__overview');
     });
 
     it('clears selectedNode', () => {
       useExplorerStore.setState({ selectedNode: report.flows[0].nodes[0] });
       useExplorerStore.getState().setReport(report);
       expect(useExplorerStore.getState().selectedNode).toBeNull();
-    });
-
-    it('clears isStale', () => {
-      useExplorerStore.setState({ isStale: true });
-      useExplorerStore.getState().setReport(report);
-      expect(useExplorerStore.getState().isStale).toBe(false);
-    });
-
-    it('sets activeFlowId to null when report has no flows', () => {
-      const emptyReport = { ...report, flows: [] };
-      useExplorerStore.getState().setReport(emptyReport);
-      expect(useExplorerStore.getState().activeFlowId).toBeNull();
     });
   });
 
@@ -60,7 +46,7 @@ describe('explorerStore', () => {
 
   describe('selectNode', () => {
     it('sets selectedNode', () => {
-      const node = report.flows[0].nodes[1];
+      const node = report.flows[0].nodes[0];
       useExplorerStore.getState().selectNode(node);
       expect(useExplorerStore.getState().selectedNode).toBe(node);
     });
@@ -69,13 +55,6 @@ describe('explorerStore', () => {
       useExplorerStore.setState({ selectedNode: report.flows[0].nodes[0] });
       useExplorerStore.getState().selectNode(null);
       expect(useExplorerStore.getState().selectedNode).toBeNull();
-    });
-  });
-
-  describe('markStale', () => {
-    it('sets isStale to true', () => {
-      useExplorerStore.getState().markStale();
-      expect(useExplorerStore.getState().isStale).toBe(true);
     });
   });
 });

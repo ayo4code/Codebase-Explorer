@@ -17,7 +17,8 @@ export const window = {
   registerTreeDataProvider: jest.fn(),
   createWebviewPanel: jest.fn(),
   createTerminal: jest.fn(),
-  showErrorMessage: jest.fn()
+  showErrorMessage: jest.fn(),
+  showTextDocument: jest.fn()
 };
 
 export const workspace = {
@@ -33,6 +34,10 @@ export const commands = {
 export const Uri = {
   file: jest.fn((p: string) => ({ fsPath: p })),
   joinPath: jest.fn()
+};
+
+export const ViewColumn = {
+  One: 1
 };
 
 export class Range {

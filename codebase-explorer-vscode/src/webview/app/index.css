@@ -9,3 +9,32 @@ body {
   margin: 0;
   padding: 0;
 }
+
+#root {
+  height: 100vh;
+}
+
+.markdown-body {
+  color: var(--vscode-editor-foreground);
+  line-height: 1.65;
+}
+
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3 {
+  line-height: 1.2;
+  margin-top: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.markdown-body pre {
+  overflow-x: auto;
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 16px;
+  padding: 0.9rem 1rem;
+  background: var(--vscode-sideBar-background);
+}
+
+.markdown-body code {
+  font-family: var(--vscode-editor-font-family, monospace);
+}

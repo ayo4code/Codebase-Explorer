@@ -762,7 +762,7 @@ git commit -m "feat: scaffold VSCode extension with TypeScript and webpack"
 - Create: `codebase-explorer-vscode/src/reportParser.ts`
 - Create: `codebase-explorer-vscode/test/unit/report-parser.test.ts`
 
-- [ ] **Step 1: Write failing test**
+- [x] **Step 1: Write failing test**
 
 Create `codebase-explorer-vscode/test/unit/report-parser.test.ts`:
 
@@ -802,7 +802,7 @@ describe('isReportStale', () => {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 ```bash
 cd codebase-explorer-vscode
@@ -975,7 +975,7 @@ npx jest test/unit/ExplorerProvider.test.ts
 
 Expected: FAIL — `Cannot find module '../../src/sidebar/ExplorerProvider'`
 
-- [ ] **Step 3: Create ExplorerItem**
+- [x] **Step 3: Create ExplorerItem**
 
 Create `codebase-explorer-vscode/src/sidebar/ExplorerItem.ts`:
 
@@ -997,7 +997,7 @@ export class ExplorerItem extends vscode.TreeItem {
 }
 ```
 
-- [ ] **Step 4: Create ExplorerProvider**
+- [x] **Step 4: Create ExplorerProvider**
 
 Create `codebase-explorer-vscode/src/sidebar/ExplorerProvider.ts`:
 
@@ -1050,7 +1050,7 @@ export class ExplorerProvider implements vscode.TreeDataProvider<ExplorerItem> {
 }
 ```
 
-- [ ] **Step 5: Run test to verify it passes**
+- [x] **Step 5: Run test to verify it passes**
 
 ```bash
 npx jest test/unit/ExplorerProvider.test.ts
@@ -1074,7 +1074,7 @@ git commit -m "feat: add sidebar TreeDataProvider with stale detection"
 - Create: `codebase-explorer-vscode/src/webview/app/App.tsx`
 - Create: `codebase-explorer-vscode/src/webview/app/index.css`
 
-- [ ] **Step 1: Create TailwindCSS config**
+- [x] **Step 1: Create TailwindCSS config**
 
 Create `codebase-explorer-vscode/tailwind.config.js`:
 
@@ -1113,7 +1113,7 @@ body {
 }
 ```
 
-- [ ] **Step 2: Create App.tsx**
+- [x] **Step 2: Create App.tsx**
 
 Create `codebase-explorer-vscode/src/webview/app/App.tsx`:
 
@@ -1205,7 +1205,7 @@ export function App() {
 }
 ```
 
-- [ ] **Step 3: Create index.tsx**
+- [x] **Step 3: Create index.tsx**
 
 Create `codebase-explorer-vscode/src/webview/app/index.tsx`:
 
@@ -1233,7 +1233,7 @@ git commit -m "feat: add React WebView app shell with VSCode theme integration"
 **Files:**
 - Create: `codebase-explorer-vscode/src/webview/app/components/FlowDiagram.tsx`
 
-- [ ] **Step 1: Create FlowDiagram**
+- [x] **Step 1: Create FlowDiagram**
 
 Create `codebase-explorer-vscode/src/webview/app/components/FlowDiagram.tsx`:
 
@@ -1349,7 +1349,7 @@ git commit -m "feat: add ReactFlow FlowDiagram component with tech-based node co
 - Create: `codebase-explorer-vscode/src/webview/app/components/NodeDetail.tsx`
 - Create: `codebase-explorer-vscode/src/webview/app/components/AskClaude.tsx`
 
-- [ ] **Step 1: Create AskClaude component**
+- [x] **Step 1: Create AskClaude component**
 
 Create `codebase-explorer-vscode/src/webview/app/components/AskClaude.tsx`:
 
@@ -1402,7 +1402,7 @@ export function AskClaude({ node, vscode }: Props) {
 }
 ```
 
-- [ ] **Step 2: Create NodeDetail component**
+- [x] **Step 2: Create NodeDetail component**
 
 Create `codebase-explorer-vscode/src/webview/app/components/NodeDetail.tsx`:
 
@@ -1509,7 +1509,7 @@ git commit -m "feat: add NodeDetail panel with code display and Ask Claude termi
 - Create: `codebase-explorer-vscode/src/webview/app/components/SummaryCard.tsx`
 - Create: `codebase-explorer-vscode/src/webview/app/components/ArchDiagram.tsx`
 
-- [ ] **Step 1: Create SummaryCard**
+- [x] **Step 1: Create SummaryCard**
 
 Create `codebase-explorer-vscode/src/webview/app/components/SummaryCard.tsx`:
 
@@ -1537,7 +1537,7 @@ export function SummaryCard({ summary }: { summary: StackSummary }) {
 }
 ```
 
-- [ ] **Step 2: Create ArchDiagram (simplified ReactFlow)**
+- [x] **Step 2: Create ArchDiagram (simplified ReactFlow)**
 
 Create `codebase-explorer-vscode/src/webview/app/components/ArchDiagram.tsx`:
 
@@ -1604,7 +1604,7 @@ git commit -m "feat: add SummaryCard and ArchDiagram components"
 **Files:**
 - Create: `codebase-explorer-vscode/src/webview/WebviewManager.ts`
 
-- [ ] **Step 1: Create WebviewManager**
+- [x] **Step 1: Create WebviewManager**
 
 Create `codebase-explorer-vscode/src/webview/WebviewManager.ts`:
 
@@ -1721,7 +1721,7 @@ git commit -m "feat: add WebviewManager with file jump and Ask Claude terminal h
 **Files:**
 - Create: `codebase-explorer-vscode/src/extension.ts`
 
-- [ ] **Step 1: Create extension.ts**
+- [x] **Step 1: Create extension.ts**
 
 Create `codebase-explorer-vscode/src/extension.ts`:
 
@@ -1808,7 +1808,7 @@ function loadReport(
 export function deactivate() {}
 ```
 
-- [ ] **Step 2: Build the extension**
+- [x] **Step 2: Build the extension**
 
 ```bash
 cd codebase-explorer-vscode
@@ -1828,7 +1828,7 @@ git commit -m "feat: add extension entry point with FileWatcher and report loadi
 
 ### Task 15: End-to-End Smoke Test
 
-- [ ] **Step 1: Run all unit tests**
+- [x] **Step 1: Run all unit tests**
 
 ```bash
 cd codebase-explorer-vscode
