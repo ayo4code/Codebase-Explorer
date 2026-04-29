@@ -8,6 +8,10 @@ export function parseReport(json: string): ExplorerReport {
     throw new Error('Invalid report JSON');
   }
 
+  if (data === null || typeof data !== 'object' || Array.isArray(data)) {
+    throw new Error('Missing required field: meta');
+  }
+
   const report = data as Record<string, unknown>;
   for (const field of ['meta', 'summary', 'architecture', 'flows']) {
     if (!(field in report)) {
@@ -15,6 +19,9 @@ export function parseReport(json: string): ExplorerReport {
     }
   }
 
+  // Shallow validation only — presence of top-level fields is verified,
+  // but field types are not. Callers receive TypeScript type guarantees
+  // only if the JSON was produced by the explore-codebase skill.
   return report as unknown as ExplorerReport;
 }
 
